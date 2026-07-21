@@ -14,6 +14,7 @@ class HomePage extends StatefulWidget {
   State<HomePage> createState() => _HomePageState();
 }
 
+
 class _HomePageState extends State<HomePage> {
   int _currentIndex = 0;
   bool _showProfile = false;
@@ -110,6 +111,8 @@ class HomeContent extends StatelessWidget {
                 _buildCalendarSection(),
                 const SizedBox(height: 24),
                 _buildQuickLinks(),
+                const SizedBox(height: 24),
+                _buildRecentActivity(),
                 const SizedBox(height: 20),
               ],
             ),
@@ -131,10 +134,11 @@ class HomeContent extends StatelessWidget {
               onTap: () => overlayEntry.remove(),
               behavior: HitTestBehavior.translucent,
             ),
+
           ),
           Positioned(
             right: 20,
-            top: MediaQuery.of(scaffoldContext).padding.top + 56,
+            top: MediaQuery.of(scaffoldContext).padding.top + 101,
             child: Material(
               color: Colors.transparent,
               child: Container(
@@ -417,6 +421,64 @@ class HomeContent extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8)),
         child: Text(title, style: GoogleFonts.bitter(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.black87)),
+      ),
+    );
+  }
+
+  Widget _buildRecentActivity() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text("RECENT ACTIVITY", style: GoogleFonts.bitter(fontSize: 11, fontWeight: FontWeight.w700, color: Colors.black45, letterSpacing: 1)),
+            Text("SEE ALL", style: GoogleFonts.bitter(fontSize: 11, fontWeight: FontWeight.w700, color: const Color(0xFF8B2F2F), letterSpacing: 1)),
+          ],
+        ),
+        const SizedBox(height: 12),
+        _buildActivityItem("Attended Quarterly General Meeting", "12 Jul 26", "MEETING", false),
+        _buildActivityItem("Donation - Renovation Fund", "28 Jun 26", "N50,000", false),
+        _buildActivityItem("Penalty - Unregistered guest", "21 Jun 26", "N10,000", true),
+        _buildActivityItem("Attended Business Mixer", "03 Jun 26", "MEETING", false),
+      ],
+    );
+  }
+
+  Widget _buildActivityItem(String title, String date, String tag, bool isPenalty) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: Color(0xFFE8E8E8), width: 0.5)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: GoogleFonts.bitter(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.black87)),
+                const SizedBox(height: 4),
+                Text(date, style: GoogleFonts.bitter(fontSize: 12, color: Colors.black45)),
+              ],
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(
+              color: isPenalty ? const Color(0xFFFDF0F0) : const Color(0xFFF5F5F5),
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: Text(
+              tag,
+              style: GoogleFonts.bitter(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: isPenalty ? const Color(0xFF8B2F2F) : Colors.black54,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

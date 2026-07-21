@@ -110,6 +110,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                         fontSize: 13,
                         color: Colors.black54,
                       ),
+
                       children: [
                         const TextSpan(text: "Remembered it? "),
                         TextSpan(
