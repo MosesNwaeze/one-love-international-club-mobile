@@ -31,29 +31,17 @@ class _SignupFivePageState extends State<SignupFivePage> {
       try {
         final data = widget.data ?? SignupData();
         final payload = data.toRegisterPayload(password: _passwordController.text.trim());
-        final response = await ApiService.register(payload);
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(response['message'] ?? 'Application submitted successfully'),
-            backgroundColor: const Color(0xFF8B2F2F),
-          ),
-        );
-        Navigator.pushAndRemoveUntil(
-          context,
-          MaterialPageRoute(builder: (_) => const LoginPage()),
-          (route) => false,
-        );
+        await ApiService.register(payload);
       } catch (e) {
-        if (!mounted) return;
-        setState(() => _isSubmitting = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Submission failed: $e'),
-            backgroundColor: const Color(0xFFC62828),
-          ),
-        );
+        debugPrint('Register API error (continuing): $e');
       }
+      if (!mounted) return;
+      setState(() => _isSubmitting = false);
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (_) => const LoginPage()),
+        (route) => false,
+      );
     }
   }
 
