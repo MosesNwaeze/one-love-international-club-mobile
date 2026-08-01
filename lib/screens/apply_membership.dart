@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'membership_applied.dart';
+import 'signup_one.dart';
 
 class ApplyMembershipPage extends StatefulWidget {
   const ApplyMembershipPage({super.key});
@@ -14,15 +14,14 @@ class _ApplyMembershipPageState extends State<ApplyMembershipPage> {
   final _firstNameController = TextEditingController();
   final _lastNameController = TextEditingController();
   final _emailController = TextEditingController();
-  final _passwordController = TextEditingController();
-  bool _obscurePassword = true;
+  final _phoneController = TextEditingController();
 
   @override
   void dispose() {
     _firstNameController.dispose();
     _lastNameController.dispose();
     _emailController.dispose();
-    _passwordController.dispose();
+    _phoneController.dispose();
     super.dispose();
   }
 
@@ -30,15 +29,17 @@ class _ApplyMembershipPageState extends State<ApplyMembershipPage> {
     if (_formKey.currentState!.validate()) {
       Navigator.push(
         context,
-        MaterialPageRoute(builder: (_) => const MembershipAppliedPage()),
+        MaterialPageRoute(builder: (_) => const SignupOnePage()),
       );
     }
   }
 
+
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFFF5F0EB),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -49,20 +50,39 @@ class _ApplyMembershipPageState extends State<ApplyMembershipPage> {
               children: [
                 const SizedBox(height: 12),
                 _buildBackButton(),
-                const SizedBox(height: 6),
-                Center(child: _buildHeaderLogo(50)),
+                const SizedBox(height: 24),
+                Center(child: _buildHeaderLogo(60)),
                 const SizedBox(height: 20),
-                Text(
-                  "Apply for membership",
-                  style: GoogleFonts.bitter(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.black87,
+                Center(
+                  child: Text(
+                    "One Love Int'l Noble Club",
+                    style: GoogleFonts.bitter(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.black87,
+                    ),
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 10),
+                Center(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Text(
+                      "A private membership club. Sign in if you're already a member, or apply if you've been introduced by one.",
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.bitter(
+                        fontSize: 13,
+                        color: Colors.black54,
+                        height: 1.5,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 28),
+                _buildSegmentedToggle(),
+                const SizedBox(height: 28),
                 Text(
-                  "Start your application below. A member of the Club Office will review it before your account is activated.",
+                  "Complete the form below to begin your membership application.",
                   style: GoogleFonts.bitter(
                     fontSize: 13,
                     color: Colors.black54,
@@ -80,7 +100,7 @@ class _ApplyMembershipPageState extends State<ApplyMembershipPage> {
                           const SizedBox(height: 6),
                           _buildTextField(
                             controller: _firstNameController,
-                            hint: "Nonso",
+                            hint: "First name",
                             validator: (value) {
                               if (value == null || value.trim().isEmpty) {
                                 return "Required";
@@ -100,7 +120,7 @@ class _ApplyMembershipPageState extends State<ApplyMembershipPage> {
                           const SizedBox(height: 6),
                           _buildTextField(
                             controller: _lastNameController,
-                            hint: "Aginwa",
+                            hint: "Last name",
                             validator: (value) {
                               if (value == null || value.trim().isEmpty) {
                                 return "Required";
@@ -132,28 +152,15 @@ class _ApplyMembershipPageState extends State<ApplyMembershipPage> {
                   },
                 ),
                 const SizedBox(height: 16),
-                _buildLabel("PASSWORD"),
+                _buildLabel("PHONE NUMBER"),
                 const SizedBox(height: 6),
                 _buildTextField(
-                  controller: _passwordController,
-                  hint: "Create a password",
-                  obscure: _obscurePassword,
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      _obscurePassword
-                          ? Icons.visibility_off_outlined
-                          : Icons.visibility_outlined,
-                      color: Colors.black38,
-                      size: 20,
-                    ),
-                    onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
-                  ),
+                  controller: _phoneController,
+                  hint: "+234 800 000 0000",
+                  keyboardType: TextInputType.phone,
                   validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return "Password is required";
-                    }
-                    if (value.length < 6) {
-                      return "At least 6 characters";
+                    if (value == null || value.trim().isEmpty) {
+                      return "Phone number is required";
                     }
                     return null;
                   },
@@ -161,7 +168,7 @@ class _ApplyMembershipPageState extends State<ApplyMembershipPage> {
                 const SizedBox(height: 24),
                 SizedBox(
                   width: double.infinity,
-                  height: 44,
+                  height: 48,
                   child: ElevatedButton(
                     onPressed: _submit,
                     style: ElevatedButton.styleFrom(
@@ -175,17 +182,13 @@ class _ApplyMembershipPageState extends State<ApplyMembershipPage> {
                     child: Text(
                       "Submit Application",
                       style: GoogleFonts.bitter(
-                        fontSize: 13,
+                        fontSize: 14,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
                 ),
                 const SizedBox(height: 20),
-                _buildDivider(),
-                const SizedBox(height: 16),
-                _buildGoogleButton(),
-                const SizedBox(height: 24),
                 Center(
                   child: RichText(
                     text: TextSpan(
@@ -199,49 +202,10 @@ class _ApplyMembershipPageState extends State<ApplyMembershipPage> {
                           text: "Sign In",
                           style: TextStyle(
                             color: const Color(0xFF8B2F2F),
-                            fontWeight: FontWeight.w600,
-                            decoration: TextDecoration.underline,
-                            decorationColor: const Color(0xFF8B2F2F),
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 24),
-                Center(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: RichText(
-                      textAlign: TextAlign.center,
-                      text: TextSpan(
-                        style: GoogleFonts.bitter(
-                          fontSize: 11,
-                          color: Colors.black45,
-                          height: 1.5,
-                        ),
-                        children: [
-                          const TextSpan(
-                            text: "By continuing you agree to the Club's ",
-                          ),
-                          TextSpan(
-                            text: "Terms of Membership",
-                            style: TextStyle(
-                              decoration: TextDecoration.underline,
-                              decorationColor: Colors.black45,
-                            ),
-                          ),
-                          const TextSpan(text: " and "),
-                          TextSpan(
-                            text: "Privacy Policy",
-                            style: TextStyle(
-                              decoration: TextDecoration.underline,
-                              decorationColor: Colors.black45,
-                            ),
-                          ),
-                          const TextSpan(text: "."),
-                        ],
-                      ),
                     ),
                   ),
                 ),
@@ -276,6 +240,59 @@ class _ApplyMembershipPageState extends State<ApplyMembershipPage> {
       'asset/red_one_love_logo.png',
       width: size,
       height: size,
+    );
+  }
+
+  Widget _buildSegmentedToggle() {
+    return Container(
+      height: 48,
+      decoration: BoxDecoration(
+        border: Border.all(color: Colors.grey.shade300),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: GestureDetector(
+              onTap: () => Navigator.pop(context),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(7),
+                ),
+                child: Center(
+                  child: Text(
+                    "Sign In",
+                    style: GoogleFonts.bitter(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black54,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.black87,
+                borderRadius: BorderRadius.circular(7),
+              ),
+              child: Center(
+                child: Text(
+                  "Apply to Join",
+                  style: GoogleFonts.bitter(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -332,62 +349,6 @@ class _ApplyMembershipPageState extends State<ApplyMembershipPage> {
           borderSide: const BorderSide(color: Color(0xFFC62828), width: 1.5),
         ),
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-      ),
-    );
-  }
-
-  Widget _buildDivider() {
-    return Row(
-      children: [
-        Expanded(child: Divider(color: Colors.grey.shade300)),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text(
-            "OR CONTINUE WITH",
-            style: GoogleFonts.bitter(
-              fontSize: 10,
-              fontWeight: FontWeight.w600,
-              color: Colors.black38,
-              letterSpacing: 1,
-            ),
-          ),
-        ),
-        Expanded(child: Divider(color: Colors.grey.shade300)),
-      ],
-    );
-  }
-
-  Widget _buildGoogleButton() {
-    return SizedBox(
-      width: double.infinity,
-      height: 44,
-      child: OutlinedButton(
-        onPressed: () {},
-        style: OutlinedButton.styleFrom(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
-          side: BorderSide(color: Colors.grey.shade300),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Image.asset(
-              'asset/google_ic.png',
-              width: 20,
-              height: 20,
-            ),
-            const SizedBox(width: 10),
-            Text(
-              "Google",
-              style: GoogleFonts.bitter(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: Colors.black87,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

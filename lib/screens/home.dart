@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'dues_page.dart';
 import 'attendance_page.dart';
-import 'welfare_page.dart';
+import 'grants.dart';
 import 'directory_page.dart';
 import 'profile_page.dart';
 import 'login_page.dart';
@@ -37,7 +37,7 @@ class _HomePageState extends State<HomePage> {
       HomeContent(onProfileTap: _openProfile),
       const DuesPage(),
       const AttendancePage(),
-      const WelfarePage(),
+      const GrantsPage(),
       const DirectoryPage(),
     ];
 
@@ -68,7 +68,7 @@ class _HomePageState extends State<HomePage> {
           BottomNavigationBarItem(icon: Icon(Icons.home_outlined), activeIcon: Icon(Icons.home), label: "Home"),
           BottomNavigationBarItem(icon: Icon(Icons.account_balance_wallet_outlined), activeIcon: Icon(Icons.account_balance_wallet), label: "Dues"),
           BottomNavigationBarItem(icon: Icon(Icons.calendar_today_outlined), activeIcon: Icon(Icons.calendar_today), label: "Attendance"),
-          BottomNavigationBarItem(icon: Icon(Icons.favorite_outline), activeIcon: Icon(Icons.favorite), label: "Welfare"),
+          BottomNavigationBarItem(icon: Icon(Icons.favorite_outline), activeIcon: Icon(Icons.favorite), label: "Grants"),
           BottomNavigationBarItem(icon: Icon(Icons.dashboard_outlined), activeIcon: Icon(Icons.dashboard), label: "Directory"),
         ],
       ),
