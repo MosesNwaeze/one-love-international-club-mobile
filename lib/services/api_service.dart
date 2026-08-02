@@ -26,7 +26,7 @@ class ApiService {
   ApiService._();
 
   static const String baseUrl =
-      'http://one-love-international-club-backend-production.up.railway.app/api/v1';
+      'https://one-love-international-club-backend-production.up.railway.app/api/v1';
 
   static final ApiClient _client = ApiClient(baseUrl: baseUrl);
 

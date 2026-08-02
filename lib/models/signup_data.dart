@@ -23,6 +23,8 @@ class SignupData {
 
   // Step 4 - Form Fee
   String registrationFeeUrl;
+  String bankAccountName;
+  String bankAccountNumber;
 
   SignupData({
     this.firstName = '',
@@ -42,16 +44,16 @@ class SignupData {
     this.permanentAddress = '',
     this.letterOfUndertaking = '',
     this.registrationFeeUrl = '',
+    this.bankAccountName = '',
+    this.bankAccountNumber = '',
   });
 
   Map<String, dynamic> toRegisterPayload({required String password}) {
     return {
       'firstName': firstName,
       'lastName': lastName,
-      'otherName': otherName,
       'title': title.isEmpty ? null : title.toUpperCase(),
       'currentAddress': currentAddress,
-      'permanentAddress': permanentAddress,
       'dateOfBirth': dateOfBirth,
       'gender': _toEnum(gender),
       'maritalStatus': _toEnum(maritalStatus),
@@ -59,16 +61,12 @@ class SignupData {
       'email': email,
       'password': password,
       'phoneNumber': phoneNumber,
-      'profilePic': profilePic.isEmpty ? null : profilePic,
-      'isRootAdmin': false,
-      'guarantor': {
-        'firstName': guarantor,
-      },
+      'profilePic': profilePic,
       'letterOfUndertaking': letterOfUndertaking,
-      'registrationFeeUrl': registrationFeeUrl.isEmpty ? null : registrationFeeUrl,
-      'registrationFormUrl': null,
-      'bankAccountName': null,
-      'bankAccountNumber': null,
+      'bankAccountName': bankAccountName,
+      'bankAccountNumber': bankAccountNumber,
+      'registrationFeeUrl': registrationFeeUrl,
+      'registrationFormUrl': '',
     };
   }
 
