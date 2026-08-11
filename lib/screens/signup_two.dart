@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:one_love/models/signup_data.dart';
+import 'package:one_love/utils/validators.dart';
 import 'signup_three.dart';
 
 class SignupTwoPage extends StatefulWidget {
@@ -99,6 +100,7 @@ class _SignupTwoPageState extends State<SignupTwoPage> {
                   _guarantor,
                   ["Search and select a member", "Fidelis Dike", "Chidi Okonkwo", "Amara Nwosu"],
                   (val) => setState(() => _guarantor = val),
+                  validator: (v) => Validators.dropdown(v, field: "a guarantor"),
                 ),
                 const SizedBox(height: 6),
                 Text(
@@ -106,11 +108,11 @@ class _SignupTwoPageState extends State<SignupTwoPage> {
                   style: GoogleFonts.bitter(fontSize: 11, color: Colors.black45, height: 1.4),
                 ),
                 const SizedBox(height: 20),
-                _buildField("OCCUPATION / BUSINESS", _occupationController, "e.g Interior Design & Consultant"),
+                _buildField("OCCUPATION / BUSINESS", _occupationController, "e.g Interior Design & Consultant", validator: Validators.occupation),
                 const SizedBox(height: 16),
                 _buildField("EMPLOYER / BUSINESS NAME", _employerController, "Optional"),
                 const SizedBox(height: 16),
-                _buildField("CURRENT ADDRESS", _currentAddressController, "Where you live now"),
+                _buildField("CURRENT ADDRESS", _currentAddressController, "Where you live now", validator: (v) => Validators.address(v, field: "current address")),
                 const SizedBox(height: 16),
                 _buildField("PERMANENT ADDRESS", _permanentAddressController, "Family/Hometown address"),
                 const SizedBox(height: 32),
@@ -177,7 +179,7 @@ class _SignupTwoPageState extends State<SignupTwoPage> {
     );
   }
 
-  Widget _buildField(String label, TextEditingController controller, String hint) {
+  Widget _buildField(String label, TextEditingController controller, String hint, {String? Function(String?)? validator}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -185,12 +187,14 @@ class _SignupTwoPageState extends State<SignupTwoPage> {
         const SizedBox(height: 6),
         TextFormField(
           controller: controller,
+          validator: validator,
           style: GoogleFonts.bitter(fontSize: 13),
           decoration: InputDecoration(
             hintText: hint,
             hintStyle: GoogleFonts.bitter(color: Colors.black26, fontSize: 13),
             filled: true,
             fillColor: Colors.white,
+            errorStyle: GoogleFonts.bitter(fontSize: 10, color: const Color(0xFFC62828)),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),
               borderSide: BorderSide(color: Colors.grey.shade300),
@@ -199,6 +203,14 @@ class _SignupTwoPageState extends State<SignupTwoPage> {
               borderRadius: BorderRadius.circular(8),
               borderSide: const BorderSide(color: Color(0xFF8B2F2F), width: 1.5),
             ),
+            errorBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: const BorderSide(color: Color(0xFFC62828)),
+            ),
+            focusedErrorBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: const BorderSide(color: Color(0xFFC62828), width: 1.5),
+            ),
             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
           ),
         ),
@@ -206,32 +218,61 @@ class _SignupTwoPageState extends State<SignupTwoPage> {
     );
   }
 
-  Widget _buildDropdown(String? value, List<String> items, ValueChanged<String?> onChanged) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.grey.shade300),
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
-          value: value,
-          isExpanded: true,
-          hint: Text(
-            items.first,
-            style: GoogleFonts.bitter(fontSize: 13, color: Colors.black26),
-          ),
-          icon: const Icon(Icons.keyboard_arrow_down, size: 20, color: Colors.black38),
-          items: items.map((item) {
-            return DropdownMenuItem(
-              value: item,
-              child: Text(item, style: GoogleFonts.bitter(fontSize: 13)),
-            );
-          }).toList(),
-          onChanged: onChanged,
-        ),
-      ),
+  Widget _buildDropdown(
+    String? value,
+    List<String> items,
+    ValueChanged<String?> onChanged, {
+    String? Function(String?)? validator,
+  }) {
+    return FormField<String>(
+      initialValue: value,
+      validator: validator,
+      builder: (field) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: field.hasError ? const Color(0xFFC62828) : Colors.grey.shade300,
+                ),
+              ),
+              child: DropdownButtonHideUnderline(
+                child: DropdownButton<String>(
+                  value: field.value,
+                  isExpanded: true,
+                  hint: Text(
+                    items.first,
+                    style: GoogleFonts.bitter(fontSize: 13, color: Colors.black26),
+                  ),
+                  icon: const Icon(Icons.keyboard_arrow_down, size: 20, color: Colors.black38),
+                  items: items.map((item) {
+                    return DropdownMenuItem(
+                      value: item,
+                      child: Text(item, style: GoogleFonts.bitter(fontSize: 13)),
+                    );
+                  }).toList(),
+                  onChanged: (v) {
+                    field.didChange(v);
+                    onChanged(v);
+                  },
+                ),
+              ),
+            ),
+            if (field.hasError)
+              Padding(
+                padding: const EdgeInsets.only(left: 4, top: 4),
+                child: Text(
+                  field.errorText!,
+                  style: GoogleFonts.bitter(fontSize: 10, color: const Color(0xFFC62828)),
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 

@@ -36,6 +36,7 @@ class ApiService {
     final response = await _client.post(
       '/auth/register',
       body: payload,
+      timeout: const Duration(minutes: 10),
     );
     final data = _decode(response);
     if (response.statusCode >= 200 && response.statusCode < 300) {

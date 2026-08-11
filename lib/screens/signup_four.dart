@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:one_love/models/signup_data.dart';
+import 'package:one_love/utils/image_utils.dart';
+import 'package:one_love/utils/validators.dart';
 import 'signup_five.dart';
 
 class SignupFourPage extends StatefulWidget {
@@ -13,8 +16,10 @@ class SignupFourPage extends StatefulWidget {
 }
 
 class _SignupFourPageState extends State<SignupFourPage> {
+  final _formKey = GlobalKey<FormState>();
   bool _isPaystack = true;
   final _amountController = TextEditingController(text: "250,000");
+  XFile? _proofOfPayment;
 
   @override
   void dispose() {
@@ -22,12 +27,30 @@ class _SignupFourPageState extends State<SignupFourPage> {
     super.dispose();
   }
 
-  void _continue() {
+  Future<void> _continue() async {
+    final formValid = _formKey.currentState!.validate();
+    if (!formValid) return;
     final data = widget.data ?? SignupData();
+    final proof = _proofOfPayment;
+    if (proof != null) {
+      try {
+        data.registrationFeeUrl = await ImageUtils.toBase64Url(proof);
+      } catch (_) {
+        data.registrationFeeUrl = '';
+      }
+    }
+    if (!mounted) return;
     Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => SignupFivePage(data: data)),
     );
+  }
+
+  Future<void> _pickProof() async {
+    final picked = await ImagePicker().pickImage(source: ImageSource.gallery);
+    if (picked != null) {
+      setState(() => _proofOfPayment = picked);
+    }
   }
 
   @override
@@ -37,38 +60,41 @@ class _SignupFourPageState extends State<SignupFourPage> {
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 12),
-              _buildBackButton(),
-              const SizedBox(height: 16),
-              _buildStepIndicator(4, "FORM FEE"),
-              const SizedBox(height: 8),
-              _buildProgressBar(4),
-              const SizedBox(height: 24),
-              Text(
-                "Pay the application form fee",
-                style: GoogleFonts.bitter(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w800,
-                  color: Colors.black87,
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 12),
+                _buildBackButton(),
+                const SizedBox(height: 16),
+                _buildStepIndicator(4, "FORM FEE"),
+                const SizedBox(height: 8),
+                _buildProgressBar(4),
+                const SizedBox(height: 24),
+                Text(
+                  "Pay the application form fee",
+                  style: GoogleFonts.bitter(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.black87,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                "A non-refundable ₦250,000 form fee is required to submit your application.",
-                style: GoogleFonts.bitter(
-                  fontSize: 13,
-                  color: Colors.black54,
-                  height: 1.5,
+                const SizedBox(height: 8),
+                Text(
+                  "A non-refundable ₦250,000 form fee is required to submit your application.",
+                  style: GoogleFonts.bitter(
+                    fontSize: 13,
+                    color: Colors.black54,
+                    height: 1.5,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 24),
-              _buildSegmentedToggle(),
-              const SizedBox(height: 24),
-              if (_isPaystack) _buildPaystackView() else _buildTransferView(),
-            ],
+                const SizedBox(height: 24),
+                _buildSegmentedToggle(),
+                const SizedBox(height: 24),
+                if (_isPaystack) _buildPaystackView() else _buildTransferView(),
+              ],
+            ),
           ),
         ),
       ),
@@ -275,10 +301,12 @@ class _SignupFourPageState extends State<SignupFourPage> {
         TextFormField(
           controller: _amountController,
           keyboardType: TextInputType.number,
+          validator: Validators.amount,
           style: GoogleFonts.bitter(fontSize: 13),
           decoration: InputDecoration(
             filled: true,
             fillColor: Colors.white,
+            errorStyle: GoogleFonts.bitter(fontSize: 10, color: const Color(0xFFC62828)),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),
               borderSide: BorderSide(color: Colors.grey.shade300),
@@ -286,6 +314,14 @@ class _SignupFourPageState extends State<SignupFourPage> {
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),
               borderSide: const BorderSide(color: Color(0xFF8B2F2F), width: 1.5),
+            ),
+            errorBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: const BorderSide(color: Color(0xFFC62828)),
+            ),
+            focusedErrorBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: const BorderSide(color: Color(0xFFC62828), width: 1.5),
             ),
             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
           ),
@@ -293,23 +329,58 @@ class _SignupFourPageState extends State<SignupFourPage> {
         const SizedBox(height: 16),
         _buildLabel("UPLOAD PROOF OF PAYMENT"),
         const SizedBox(height: 6),
-        TextFormField(
-          style: GoogleFonts.bitter(fontSize: 13),
-          decoration: InputDecoration(
-            hintText: "Attachment receipt or screenshot",
-            hintStyle: GoogleFonts.bitter(color: Colors.black26, fontSize: 13),
-            filled: true,
-            fillColor: Colors.white,
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: BorderSide(color: Colors.grey.shade300),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(color: Color(0xFF8B2F2F), width: 1.5),
-            ),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-          ),
+        FormField<XFile>(
+          initialValue: _proofOfPayment,
+          validator: (value) => Validators.proof(value?.name),
+          builder: (field) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                GestureDetector(
+                  onTap: () async {
+                    await _pickProof();
+                    field.didChange(_proofOfPayment);
+                    field.validate();
+                  },
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: field.hasError ? const Color(0xFFC62828) : Colors.grey.shade300,
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            _proofOfPayment != null
+                                ? _proofOfPayment!.name
+                                : "Attach receipt or screenshot",
+                            style: GoogleFonts.bitter(
+                              fontSize: 13,
+                              color: _proofOfPayment != null ? Colors.black87 : Colors.black26,
+                            ),
+                          ),
+                        ),
+                        const Icon(Icons.upload_outlined, size: 18, color: Colors.black38),
+                      ],
+                    ),
+                  ),
+                ),
+                if (field.hasError)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      field.errorText ?? "",
+                      style: GoogleFonts.bitter(fontSize: 10, color: const Color(0xFFC62828)),
+                    ),
+                  ),
+              ],
+            );
+          },
         ),
         const SizedBox(height: 8),
         Text(

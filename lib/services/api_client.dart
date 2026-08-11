@@ -13,7 +13,7 @@ class ApiClient {
   final http.Client _client;
   final String baseUrl;
 
-  static const Duration _timeout = Duration(seconds: 60);
+  static const Duration _timeout = Duration(minutes: 5);
 
   Future<http.Response> post(
     String path, {

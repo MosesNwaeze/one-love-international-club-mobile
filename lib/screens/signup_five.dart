@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:one_love/models/signup_data.dart';
 import 'package:one_love/services/api_service.dart';
+import 'package:one_love/utils/validators.dart';
 import 'login_page.dart';
 
 class SignupFivePage extends StatefulWidget {
@@ -105,15 +106,7 @@ class _SignupFivePageState extends State<SignupFivePage> {
                 TextFormField(
                   controller: _passwordController,
                   obscureText: _obscurePassword,
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return "Password is required";
-                    }
-                    if (value.length < 6) {
-                      return "At least 6 characters";
-                    }
-                    return null;
-                  },
+                  validator: Validators.password,
                   style: GoogleFonts.bitter(fontSize: 13),
                   decoration: InputDecoration(
                     hintText: "Used to sign in to your account",

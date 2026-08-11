@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:one_love/models/signup_data.dart';
+import 'package:one_love/utils/validators.dart';
 import 'signup_four.dart';
 
 class SignupThreePage extends StatefulWidget {
@@ -13,6 +14,7 @@ class SignupThreePage extends StatefulWidget {
 }
 
 class _SignupThreePageState extends State<SignupThreePage> {
+  final _formKey = GlobalKey<FormState>();
   late final TextEditingController _letterController;
   bool _confirmOccasion = true;
   bool _undertakeConstitution = false;
@@ -30,18 +32,20 @@ class _SignupThreePageState extends State<SignupThreePage> {
   }
 
   void _continue() {
-    if (_undertakeConstitution) {
-      final data = widget.data ?? SignupData();
-      data.letterOfUndertaking = _letterController.text.trim();
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => SignupFourPage(data: data)),
-      );
-    } else {
+    final letterValid = _formKey.currentState!.validate();
+    if (!letterValid) return;
+    if (!_undertakeConstitution) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('You must undertake to abide by the Constitution to continue.')),
       );
+      return;
     }
+    final data = widget.data ?? SignupData();
+    data.letterOfUndertaking = _letterController.text.trim();
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => SignupFourPage(data: data)),
+    );
   }
 
   @override
@@ -51,13 +55,15 @@ class _SignupThreePageState extends State<SignupThreePage> {
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 12),
-              _buildBackButton(),
-              const SizedBox(height: 16),
-              _buildStepIndicator(3, "MOTIVATION & UNDERTAKING"),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 12),
+                _buildBackButton(),
+                const SizedBox(height: 16),
+                _buildStepIndicator(3, "MOTIVATION & UNDERTAKING"),
               const SizedBox(height: 8),
               _buildProgressBar(3),
               const SizedBox(height: 24),
@@ -84,12 +90,14 @@ class _SignupThreePageState extends State<SignupThreePage> {
               TextFormField(
                 controller: _letterController,
                 maxLines: 4,
+                validator: Validators.letter,
                 style: GoogleFonts.bitter(fontSize: 13),
                 decoration: InputDecoration(
                   hintText: "Why do you want to join One Love Int'l Club,\nWhat will you bring to the club?",
                   hintStyle: GoogleFonts.bitter(color: Colors.black26, fontSize: 13),
                   filled: true,
                   fillColor: Colors.white,
+                  errorStyle: GoogleFonts.bitter(fontSize: 10, color: const Color(0xFFC62828)),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
                     borderSide: BorderSide(color: Colors.grey.shade300),
@@ -97,6 +105,14 @@ class _SignupThreePageState extends State<SignupThreePage> {
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
                     borderSide: const BorderSide(color: Color(0xFF8B2F2F), width: 1.5),
+                  ),
+                  errorBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: const BorderSide(color: Color(0xFFC62828)),
+                  ),
+                  focusedErrorBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: const BorderSide(color: Color(0xFFC62828), width: 1.5),
                   ),
                   contentPadding: const EdgeInsets.all(14),
                 ),
@@ -117,6 +133,7 @@ class _SignupThreePageState extends State<SignupThreePage> {
               _buildContinueButton(),
               const SizedBox(height: 32),
             ],
+            ),
           ),
         ),
       ),
